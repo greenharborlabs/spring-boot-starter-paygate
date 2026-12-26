@@ -101,6 +101,14 @@ security review; I-20 remains an accepted limitation. Dispositions for every fin
 - **Multi-method paid handlers (I-12).** Paid handlers mapping several HTTP methods now enforce each
   method separately instead of returning 500. A credential paid for one method cannot run another,
   including through `HiddenHttpMethodFilter` `_method` overrides.
+- **Multi-path paid handlers.** A `@PaymentRequired` handler mapping several paths, such as
+  `@GetMapping({"/a", "/b/{id}"})`, now enforces each path separately. Previously such
+  handlers returned 500 or, when literal and pattern paths were mixed, resolved every path to the
+  literal path's policy, so a credential paid for one path was accepted on another.
+  Every path is registered; previously pattern paths were left out of the actuator listing, the
+  Spring Security chain guard and overlap analysis when the mapping also had a literal path. Policy
+  selection ranks mappings by the path that matched, as Spring MVC does. Startup can newly report an
+  overlap, a duplicate route or an uncovered chain for a path that was previously not checked.
 - **Invoice consistency (I-16).** The LND and LNbits backends reject a created invoice whose BOLT11
   `payment_request` is malformed or commits to a different payment hash than the backend reported,
   failing closed with 503 instead of issuing an unusable challenge.

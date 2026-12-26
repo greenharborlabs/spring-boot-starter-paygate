@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
 import org.springframework.http.server.PathContainer;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.method.HandlerMethod;
@@ -128,26 +129,38 @@ public class PaygateEndpointRegistry {
    * @throws IllegalStateException if distinct matching route patterns are equally specific
    */
   public ResolvedEndpoint resolve(String method, String path) {
-    var normalizedMethod = normalizeMethod(method);
-    var buckets =
-        "HEAD".equals(normalizedMethod)
-            ? List.of("HEAD", "GET", "*")
-            : "*".equals(normalizedMethod) ? List.of("*") : List.of(normalizedMethod, "*");
     var pathContainer = PathContainer.parsePath(path);
+    return resolveByPath(
+        normalizeMethod(method), candidate -> candidate.pattern().matches(pathContainer));
+  }
 
-    for (String bucket : buckets) {
-      var resolved = resolveBucket(bucket, path, pathContainer);
-      if (resolved != null) {
-        return resolved;
+  /**
+   * Applies the shared method-bucket and pattern-specificity rules to the registrations accepted by
+   * {@code pathFilter}. An unprotected winner does not end the search: later buckets still apply.
+   */
+  private ResolvedEndpoint resolveByPath(String method, Predicate<RegisteredEndpoint> pathFilter) {
+    for (String bucket : policyMethodBuckets(method)) {
+      var selected = selectMostSpecific(bucket, pathFilter);
+      if (selected != null && selected.config() != null) {
+        return toResolvedEndpoint(bucket, selected);
       }
     }
     return null;
   }
 
-  private ResolvedEndpoint resolveBucket(String method, String path, PathContainer pathContainer) {
+  private static List<String> policyMethodBuckets(String method) {
+    return switch (method) {
+      case "HEAD" -> List.of("HEAD", "GET", "*");
+      case "*" -> List.of("*");
+      default -> List.of(method, "*");
+    };
+  }
+
+  private RegisteredEndpoint selectMostSpecific(
+      String method, Predicate<RegisteredEndpoint> pathFilter) {
     var matches = new ArrayList<RegisteredEndpoint>();
     for (RegisteredEndpoint candidate : registrations) {
-      if (method.equals(candidate.policyMethod()) && candidate.pattern().matches(pathContainer)) {
+      if (method.equals(candidate.policyMethod()) && pathFilter.test(candidate)) {
         matches.add(candidate);
       }
     }
@@ -170,7 +183,7 @@ public class PaygateEndpointRegistry {
               + " and "
               + matches.get(1).pattern().getPatternString());
     }
-    return selected.config() == null ? null : toResolvedEndpoint(method, selected);
+    return selected;
   }
 
   private ResolvedEndpoint toResolvedEndpoint(String method, RegisteredEndpoint registered) {
@@ -213,21 +226,23 @@ public class PaygateEndpointRegistry {
     // Filters can run before DispatcherServlet has cached this state. MVC's path-pattern
     // condition requires the parsed path to be present on the request.
     var requestPath = ServletRequestPathUtils.parseAndCache(request);
-    var mvcMatches = new ArrayList<RegisteredEndpoint>();
+    var mvcMatches = new ArrayList<MvcMatch>();
     for (RegisteredEndpoint candidate : registrations) {
-      if (candidate.matchesMvcRequest(request)) {
-        mvcMatches.add(candidate);
+      var matchedInfo = candidate.matchMvcRequest(request);
+      if (matchedInfo != null) {
+        mvcMatches.add(new MvcMatch(candidate, matchedInfo));
       }
     }
 
     // MVC owns selection whenever one of its mappings matches. In particular, an unprotected
     // MVC handler must not fall through to a manually registered paid route with the same path.
     if (!mvcMatches.isEmpty()) {
-      mvcMatches.sort((left, right) -> compareMvcForRequest(left, right, request));
-      var selected = mvcMatches.getFirst();
+      mvcMatches.sort((left, right) -> left.compareTo(right, request));
+      var best = mvcMatches.getFirst();
+      var selected = best.endpoint();
       if (mvcMatches.size() > 1
-          && compareMvcForRequest(selected, mvcMatches.get(1), request) == 0
-          && !java.util.Objects.equals(selected.config(), mvcMatches.get(1).config())) {
+          && best.compareTo(mvcMatches.get(1), request) == 0
+          && !java.util.Objects.equals(selected.config(), mvcMatches.get(1).endpoint().config())) {
         throw new IllegalStateException("Ambiguous payment policies for request mapping");
       }
       return selected.config() == null
@@ -267,47 +282,9 @@ public class PaygateEndpointRegistry {
   }
 
   private ResolvedEndpoint resolveManual(String method, List<PathContainer> paths) {
-    var buckets =
-        "HEAD".equals(method)
-            ? List.of("HEAD", "GET", "*")
-            : "*".equals(method) ? List.of("*") : List.of(method, "*");
-    for (String bucket : buckets) {
-      var resolved = resolveManualBucket(bucket, paths);
-      if (resolved != null) {
-        return resolved;
-      }
-    }
-    return null;
-  }
-
-  private ResolvedEndpoint resolveManualBucket(String method, List<PathContainer> paths) {
-    var matches = new ArrayList<RegisteredEndpoint>();
-    for (RegisteredEndpoint candidate : registrations) {
-      if (candidate.mappingInfo() == null
-          && method.equals(candidate.policyMethod())
-          && matchesAny(candidate.pattern(), paths)) {
-        matches.add(candidate);
-      }
-    }
-    if (matches.isEmpty()) {
-      return null;
-    }
-    matches.sort(
-        (left, right) ->
-            PathPattern.SPECIFICITY_COMPARATOR.compare(left.pattern(), right.pattern()));
-    var selected = matches.getFirst();
-    if (matches.size() > 1
-        && PathPattern.SPECIFICITY_COMPARATOR.compare(selected.pattern(), matches.get(1).pattern())
-            == 0) {
-      throw new IllegalStateException(
-          "Ambiguous endpoint registrations for "
-              + method
-              + " "
-              + selected.pattern().getPatternString()
-              + " and "
-              + matches.get(1).pattern().getPatternString());
-    }
-    return toResolvedEndpoint(method, selected);
+    return resolveByPath(
+        method,
+        candidate -> candidate.mappingInfo() == null && matchesAny(candidate.pattern(), paths));
   }
 
   private static boolean matchesAny(PathPattern pattern, List<PathContainer> paths) {
@@ -317,15 +294,6 @@ public class PaygateEndpointRegistry {
       }
     }
     return false;
-  }
-
-  private static int compareMvcForRequest(
-      RegisteredEndpoint left, RegisteredEndpoint right, HttpServletRequest request) {
-    int sourceOrder = Integer.compare(left.sourceOrder(), right.sourceOrder());
-    if (sourceOrder != 0) {
-      return sourceOrder;
-    }
-    return left.mappingInfo().compareTo(right.mappingInfo(), request);
   }
 
   /**
@@ -345,11 +313,7 @@ public class PaygateEndpointRegistry {
       PaymentRequired paymentRequired = handlerMethod.getMethodAnnotation(PaymentRequired.class);
 
       RequestMappingInfo mappingInfo = entry.getKey();
-      Set<String> patterns = mappingInfo.getDirectPaths();
-      if (patterns.isEmpty()) {
-        patterns = mappingInfo.getPatternValues();
-      }
-
+      Set<String> patterns = mappingInfo.getPatternValues();
       Set<RequestMethod> httpMethods = mappingInfo.getMethodsCondition().getMethods();
 
       for (String pattern : patterns) {
@@ -513,22 +477,48 @@ public class PaygateEndpointRegistry {
       int sourceOrder) {
 
     /**
-     * Returns whether this MVC registration applies to the request. A mapping that declares several
-     * HTTP methods is registered once per method, and only the registration for the method MVC
-     * matched (for example {@code GET} for an inherited {@code HEAD}) applies, so each mapped
-     * method enforces its own policy.
+     * Returns the mapping narrowed to the conditions that match the request, or {@code null} when
+     * this registration does not apply. A mapping that declares several HTTP methods or paths is
+     * registered once per combination. Only the registration for the method MVC matched (for
+     * example {@code GET} for an inherited {@code HEAD}) and for its best matching pattern applies,
+     * so each combination enforces its own policy.
      */
-    boolean matchesMvcRequest(HttpServletRequest request) {
+    RequestMappingInfo matchMvcRequest(HttpServletRequest request) {
       if (mappingInfo == null) {
-        return false;
+        return null;
       }
       var matched = mappingInfo.getMatchingCondition(request);
-      return matched != null
-          && ("*".equals(policyMethod)
-              || matched
-                  .getMethodsCondition()
-                  .getMethods()
-                  .contains(RequestMethod.valueOf(policyMethod)));
+      return matched != null && ownsMethod(matched) && ownsPattern(matched) ? matched : null;
+    }
+
+    private boolean ownsMethod(RequestMappingInfo matched) {
+      return "*".equals(policyMethod)
+          || matched
+              .getMethodsCondition()
+              .getMethods()
+              .contains(RequestMethod.valueOf(policyMethod));
+    }
+
+    private boolean ownsPattern(RequestMappingInfo matched) {
+      // Both condition types order matched patterns best first, as MVC does when dispatching.
+      var condition = matched.getPathPatternsCondition();
+      String bestPattern =
+          condition != null
+              ? condition.getFirstPattern().getPatternString()
+              : matched.getPatternValues().iterator().next();
+      return pattern.getPatternString().equals(bestPattern);
+    }
+  }
+
+  /**
+   * A registration and its mapping narrowed to the current request. MVC ranks the narrowed
+   * mappings, so ranking the declared ones could select a different handler's policy.
+   */
+  private record MvcMatch(RegisteredEndpoint endpoint, RequestMappingInfo matchedInfo) {
+
+    int compareTo(MvcMatch other, HttpServletRequest request) {
+      int sourceOrder = Integer.compare(endpoint.sourceOrder(), other.endpoint.sourceOrder());
+      return sourceOrder != 0 ? sourceOrder : matchedInfo.compareTo(other.matchedInfo, request);
     }
   }
 }
