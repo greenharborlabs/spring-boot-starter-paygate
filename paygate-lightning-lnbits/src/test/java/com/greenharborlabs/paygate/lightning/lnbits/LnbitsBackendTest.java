@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.greenharborlabs.paygate.api.SecurityBounds;
 import com.greenharborlabs.paygate.core.lightning.Invoice;
 import com.greenharborlabs.paygate.core.lightning.InvoiceStatus;
-import com.greenharborlabs.paygate.core.lightning.LightningBackend;
 import com.greenharborlabs.paygate.core.lightning.LightningException;
 import com.greenharborlabs.paygate.core.lightning.LightningTimeoutException;
 import java.net.http.HttpClient;
@@ -310,9 +309,7 @@ class LnbitsBackendTest {
 
     assertThatThrownBy(() -> backend.createInvoice(100L, "test memo"))
         .isInstanceOf(LnbitsException.class)
-        .hasMessage("LNbits request failed")
-        .message()
-        .doesNotContain("Unauthorized");
+        .hasMessage("LNbits request failed");
   }
 
   @Test
@@ -321,9 +318,7 @@ class LnbitsBackendTest {
 
     assertThatThrownBy(() -> backend.createInvoice(100L, "test memo"))
         .isInstanceOf(LnbitsException.class)
-        .hasMessage("LNbits request failed")
-        .message()
-        .doesNotContain("Internal Server Error");
+        .hasMessage("LNbits request failed");
   }
 
   @Test
@@ -332,9 +327,7 @@ class LnbitsBackendTest {
 
     assertThatThrownBy(() -> backend.lookupInvoice(PAYMENT_HASH))
         .isInstanceOf(LnbitsException.class)
-        .hasMessage("LNbits request failed")
-        .message()
-        .doesNotContain("Not Found");
+        .hasMessage("LNbits request failed");
   }
 
   @Test
@@ -343,9 +336,7 @@ class LnbitsBackendTest {
 
     assertThatThrownBy(() -> backend.lookupInvoice(PAYMENT_HASH))
         .isInstanceOf(LnbitsException.class)
-        .hasMessage("LNbits request failed")
-        .message()
-        .doesNotContain("Bad Gateway");
+        .hasMessage("LNbits request failed");
   }
 
   @Test
@@ -394,12 +385,6 @@ class LnbitsBackendTest {
 
     assertThat(backend.lookupInvoice(PAYMENT_HASH).amountSats())
         .isEqualTo(SecurityBounds.MAX_PRICE_SATS);
-  }
-
-  // Verify the backend implements the LightningBackend interface
-  @Test
-  void implementsLightningBackendInterface() {
-    assertThat(backend).isInstanceOf(LightningBackend.class);
   }
 
   // --- Input validation tests ---
@@ -556,9 +541,7 @@ class LnbitsBackendTest {
     assertThatThrownBy(() -> backend.createInvoice(100L, "memo"))
         .isInstanceOf(LnbitsException.class)
         .hasMessage("LNbits returned invalid backend data")
-        .hasCauseInstanceOf(IllegalArgumentException.class)
-        .message()
-        .doesNotContain(corrupted);
+        .hasCauseInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
@@ -605,9 +588,9 @@ class LnbitsBackendTest {
             .setHeader("Content-Type", "application/json")
             .body(
                 """
-                        {"details": {"bolt11": "%s", "amount": 100}}
+                        {"details": {"payment_hash": "%s", "bolt11": "%s", "amount": 100000}}
                         """
-                    .formatted(BOLT11))
+                    .formatted(PAYMENT_HASH_HEX, BOLT11))
             .build());
 
     assertThatThrownBy(() -> backend.lookupInvoice(PAYMENT_HASH))
@@ -640,7 +623,7 @@ class LnbitsBackendTest {
             .setHeader("Content-Type", "application/json")
             .body(
                 """
-                        {"paid": false, "details": {"payment_hash": "%s", "amount": 100}}
+                        {"paid": false, "details": {"payment_hash": "%s", "amount": 100000}}
                         """
                     .formatted(PAYMENT_HASH_HEX))
             .build());
