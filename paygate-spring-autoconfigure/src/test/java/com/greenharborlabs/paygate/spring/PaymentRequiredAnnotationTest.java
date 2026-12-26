@@ -6,13 +6,11 @@ import static org.mockito.Mockito.when;
 
 import java.lang.annotation.Annotation;
 import java.util.Map;
-import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.method.HandlerMethod;
-import org.springframework.web.servlet.mvc.condition.RequestMethodsRequestCondition;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
@@ -39,7 +37,7 @@ class PaymentRequiredAnnotationTest {
   void paymentRequiredOnlyIsDiscovered() {
     var handlerMethod =
         mockHandlerMethod(mockPaymentRequired(100L, 900L, "premium endpoint", "dynamic", "read"));
-    var mappingInfo = mockMappingInfo("/api/premium", RequestMethod.GET);
+    var mappingInfo = mappingInfo("/api/premium", RequestMethod.GET);
 
     when(handlerMapping.getHandlerMethods()).thenReturn(Map.of(mappingInfo, handlerMethod));
 
@@ -59,7 +57,7 @@ class PaymentRequiredAnnotationTest {
   @DisplayName("methods without @PaymentRequired annotation are not registered")
   void neitherAnnotationIsIgnored() {
     var handlerMethod = mockHandlerMethod(null);
-    var mappingInfo = mockMappingInfo("/api/free", RequestMethod.GET);
+    var mappingInfo = mappingInfo("/api/free", RequestMethod.GET);
 
     when(handlerMapping.getHandlerMethods()).thenReturn(Map.of(mappingInfo, handlerMethod));
 
@@ -73,7 +71,7 @@ class PaymentRequiredAnnotationTest {
   @DisplayName("@PaymentRequired with timeoutSeconds=-1 resolves to default timeout")
   void sentinelTimeoutResolvesToDefault() {
     var handlerMethod = mockHandlerMethod(mockPaymentRequired(25L, -1L, "", "", ""));
-    var mappingInfo = mockMappingInfo("/api/default-timeout", RequestMethod.GET);
+    var mappingInfo = mappingInfo("/api/default-timeout", RequestMethod.GET);
 
     when(handlerMapping.getHandlerMethods()).thenReturn(Map.of(mappingInfo, handlerMethod));
 
@@ -99,13 +97,8 @@ class PaymentRequiredAnnotationTest {
     return hm;
   }
 
-  private static RequestMappingInfo mockMappingInfo(String path, RequestMethod... methods) {
-    RequestMappingInfo info = mock(RequestMappingInfo.class);
-    when(info.getDirectPaths()).thenReturn(Set.of(path));
-    var methodsCondition = mock(RequestMethodsRequestCondition.class);
-    when(methodsCondition.getMethods()).thenReturn(Set.of(methods));
-    when(info.getMethodsCondition()).thenReturn(methodsCondition);
-    return info;
+  private static RequestMappingInfo mappingInfo(String path, RequestMethod... methods) {
+    return RequestMappingInfo.paths(path).methods(methods).build();
   }
 
   private static PaymentRequired mockPaymentRequired(

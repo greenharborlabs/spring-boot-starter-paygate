@@ -12,11 +12,12 @@ import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.method.HandlerMethod;
-import org.springframework.web.servlet.mvc.condition.RequestMethodsRequestCondition;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+import org.springframework.web.util.UrlPathHelper;
 
 /** Unit tests for {@link PaygateEndpointRegistry}. */
 @DisplayName("PaygateEndpointRegistry")
@@ -199,12 +200,8 @@ class PaygateEndpointRegistryTest {
     var handlerMapping = mock(RequestMappingHandlerMapping.class);
     var handlerMethod = mock(HandlerMethod.class);
     var annotation = paymentRequired(" read, write,read ");
-    var mappingInfo = mock(RequestMappingInfo.class);
-    var methodsCondition = mock(RequestMethodsRequestCondition.class);
+    var mappingInfo = RequestMappingInfo.paths("/api/annotated").methods(RequestMethod.GET).build();
     when(handlerMethod.getMethodAnnotation(PaymentRequired.class)).thenReturn(annotation);
-    when(mappingInfo.getDirectPaths()).thenReturn(Set.of("/api/annotated"));
-    when(mappingInfo.getMethodsCondition()).thenReturn(methodsCondition);
-    when(methodsCondition.getMethods()).thenReturn(Set.of(RequestMethod.GET));
     when(handlerMapping.getHandlerMethods()).thenReturn(Map.of(mappingInfo, handlerMethod));
 
     registry.scanAnnotatedEndpoints(handlerMapping);
@@ -218,13 +215,10 @@ class PaygateEndpointRegistryTest {
     var registry = new PaygateEndpointRegistry(CUSTOM_DEFAULT_TIMEOUT);
     var handlerMapping = mock(RequestMappingHandlerMapping.class);
     var handlerMethod = mock(HandlerMethod.class);
-    var mappingInfo = mock(RequestMappingInfo.class);
-    var methodsCondition = mock(RequestMethodsRequestCondition.class);
+    var mappingInfo =
+        RequestMappingInfo.paths("/api/annotated-reserved").methods(RequestMethod.GET).build();
     when(handlerMethod.getMethodAnnotation(PaymentRequired.class))
         .thenReturn(paymentRequired("read,~"));
-    when(mappingInfo.getDirectPaths()).thenReturn(Set.of("/api/annotated-reserved"));
-    when(mappingInfo.getMethodsCondition()).thenReturn(methodsCondition);
-    when(methodsCondition.getMethods()).thenReturn(Set.of(RequestMethod.GET));
     when(handlerMapping.getHandlerMethods()).thenReturn(Map.of(mappingInfo, handlerMethod));
 
     assertThatThrownBy(() -> registry.scanAnnotatedEndpoints(handlerMapping))
@@ -398,6 +392,108 @@ class PaygateEndpointRegistryTest {
     assertThat(head.policyMethod()).isEqualTo("GET");
     assertThat(post).isNotEqualTo(delete);
     assertThat(registry.resolve(new MockHttpServletRequest("PUT", "/records/1"))).isNull();
+  }
+
+  @Test
+  @DisplayName("a mapping with several paths resolves the policy of the best matching path only")
+  void multiPathMappingResolvesMatchedPathPolicy() {
+    var registry =
+        scannedRegistry(
+            Map.of(
+                RequestMappingInfo.paths("/a", "/b/{id}", "/b/**", "/c/{id}")
+                    .methods(RequestMethod.GET, RequestMethod.POST)
+                    .build(),
+                paidHandler("read")));
+
+    assertThat(registry.getConfigs())
+        .extracting(PaygateEndpointConfig::pathPattern)
+        .containsOnly("/a", "/b/{id}", "/b/**", "/c/{id}");
+    assertThat(resolvedPattern(registry, "GET", "/a")).isEqualTo("/a");
+    assertThat(resolvedPattern(registry, "GET", "/b/1")).isEqualTo("/b/{id}");
+    assertThat(resolvedPattern(registry, "GET", "/b/1/2")).isEqualTo("/b/**");
+    assertThat(resolvedPattern(registry, "GET", "/c/1")).isEqualTo("/c/{id}");
+    assertThat(registry.resolve(new MockHttpServletRequest("POST", "/c/1")).policyMethod())
+        .isEqualTo("POST");
+    assertThat(registry.resolve(new MockHttpServletRequest("GET", "/d"))).isNull();
+  }
+
+  @Test
+  @DisplayName("mappings are ranked by the path that matched, as MVC ranks them")
+  void multiPathMappingIsRankedByMatchedPath() {
+    var mappings = new LinkedHashMap<RequestMappingInfo, HandlerMethod>();
+    // Declared as a whole, the free mapping is more specific because of "/free". For "/x/1" only
+    // "/x/**" matches, so MVC dispatches to the paid handler.
+    mappings.put(
+        RequestMappingInfo.paths("/free", "/x/**").methods(RequestMethod.GET).build(),
+        mock(HandlerMethod.class));
+    mappings.put(
+        RequestMappingInfo.paths("/x/{id}").methods(RequestMethod.GET).build(),
+        paidHandler("read"));
+    var registry = scannedRegistry(mappings);
+
+    assertThat(resolvedPattern(registry, "GET", "/x/1")).isEqualTo("/x/{id}");
+    assertThat(registry.resolve(new MockHttpServletRequest("GET", "/free"))).isNull();
+    assertThat(registry.resolve(new MockHttpServletRequest("GET", "/x/1/2"))).isNull();
+  }
+
+  @Test
+  @SuppressWarnings({"deprecation", "removal"}) // Applications can still opt in to AntPathMatcher.
+  @DisplayName("multi-path mappings resolve per path with the legacy AntPathMatcher")
+  void multiPathMappingResolvesWithLegacyPathMatcher() {
+    var options = new RequestMappingInfo.BuilderConfiguration();
+    options.setPathMatcher(new AntPathMatcher());
+    var mapping =
+        RequestMappingInfo.paths("/a", "/b/{id}", "/b/**")
+            .methods(RequestMethod.GET)
+            .options(options)
+            .build();
+    assertThat(mapping.getPathPatternsCondition()).isNull();
+    var registry = scannedRegistry(Map.of(mapping, paidHandler("read")));
+
+    for (var expected : Map.of("/a", "/a", "/b/1", "/b/{id}", "/b/1/2", "/b/**").entrySet()) {
+      var request = new MockHttpServletRequest("GET", expected.getKey());
+      UrlPathHelper.defaultInstance.resolveAndCacheLookupPath(request);
+      assertThat(registry.resolve(request).routePattern()).isEqualTo(expected.getValue());
+    }
+  }
+
+  @Test
+  @DisplayName("equally specific paid paths of different mappings still fail closed")
+  void equallySpecificMappingsStayAmbiguous() {
+    var mappings = new LinkedHashMap<RequestMappingInfo, HandlerMethod>();
+    mappings.put(
+        RequestMappingInfo.paths("/a", "/x/{left}").methods(RequestMethod.GET).build(),
+        paidHandler("left"));
+    mappings.put(
+        RequestMappingInfo.paths("/x/{right}").methods(RequestMethod.GET).build(),
+        paidHandler("right"));
+    var registry = scannedRegistry(mappings);
+
+    assertThatThrownBy(() -> registry.resolve(new MockHttpServletRequest("GET", "/x/1")))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessage("Ambiguous payment policies for request mapping");
+  }
+
+  @Test
+  @DisplayName("overlap analysis covers every path of an unprotected multi-path mapping")
+  void overlapAnalysisCoversEveryPathOfMapping() {
+    var registry =
+        new PaygateEndpointRegistry(
+            CUSTOM_DEFAULT_TIMEOUT, 50, PaygateProperties.OverlapPolicy.FAIL);
+    registry.register(new PaygateEndpointConfig("GET", "/orders/{id}", 10, 600, "", "", ""));
+    var handlerMapping = mock(RequestMappingHandlerMapping.class);
+    when(handlerMapping.getHandlerMethods())
+        .thenReturn(
+            Map.of(
+                RequestMappingInfo.paths("/status", "/orders/{orderId}")
+                    .methods(RequestMethod.GET)
+                    .build(),
+                mock(HandlerMethod.class)));
+    registry.scanAnnotatedEndpoints(handlerMapping);
+
+    assertThatThrownBy(registry::validateManualRouteOverlaps)
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("unprotected=/orders/{orderId}");
   }
 
   @Test
@@ -598,6 +694,20 @@ class PaygateEndpointRegistryTest {
             () -> registry.scanAnnotatedEndpoints(unprotectedMapping("/orders", RequestMethod.GET)))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Duplicate endpoint registration");
+  }
+
+  private static PaygateEndpointRegistry scannedRegistry(
+      Map<RequestMappingInfo, HandlerMethod> mappings) {
+    var handlerMapping = mock(RequestMappingHandlerMapping.class);
+    when(handlerMapping.getHandlerMethods()).thenReturn(mappings);
+    var registry = new PaygateEndpointRegistry(CUSTOM_DEFAULT_TIMEOUT);
+    registry.scanAnnotatedEndpoints(handlerMapping);
+    return registry;
+  }
+
+  private static String resolvedPattern(
+      PaygateEndpointRegistry registry, String method, String path) {
+    return registry.resolve(new MockHttpServletRequest(method, path)).routePattern();
   }
 
   private static RequestMappingHandlerMapping unprotectedMapping(

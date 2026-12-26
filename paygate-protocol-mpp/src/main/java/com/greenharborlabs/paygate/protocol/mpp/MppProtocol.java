@@ -359,9 +359,7 @@ public final class MppProtocol implements PaymentProtocol, AutoCloseable {
             .append("\"");
       }
 
-      if (opaqueB64 != null) {
-        header.append(", opaque=\"").append(opaqueB64).append("\"");
-      }
+      header.append(", opaque=\"").append(opaqueB64).append("\"");
 
       // Build body data for JSON response
       var bodyData = new LinkedHashMap<String, Object>();
@@ -375,9 +373,7 @@ public final class MppProtocol implements PaymentProtocol, AutoCloseable {
       if (context.description() != null && !context.description().isEmpty()) {
         bodyData.put("description", context.description());
       }
-      if (opaqueB64 != null) {
-        bodyData.put("opaque", opaqueB64);
-      }
+      bodyData.put("opaque", opaqueB64);
 
       return new ChallengeResponse(header.toString(), SCHEME, bodyData);
     }
