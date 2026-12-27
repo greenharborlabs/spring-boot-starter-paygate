@@ -1,5 +1,5 @@
 plugins {
-    id("org.springframework.boot") version "4.1.4" apply false
+    id("org.springframework.boot") version "4.2.1" apply false
     id("io.spring.dependency-management") version "1.1.7" apply false
     id("jacoco-report-aggregation")
     id("io.github.gradle-nexus.publish-plugin") version "2.0.0"
@@ -8,7 +8,7 @@ plugins {
     id("org.owasp.dependencycheck") version "13.1.0"
 }
 
-val springBootVersion = "4.1.4"
+val springBootVersion = "4.2.1"
 val log4jVersion = "2.26.1"
 val caffeineVersion = "3.3.1"
 val grpcVersion = "1.84.1"
