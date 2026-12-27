@@ -114,6 +114,17 @@ class ManualRouteDotSegmentRegressionTest {
     assertThat(Routes.PAID_INVOCATIONS).hasValue(0);
   }
 
+  // Spring Framework 7.1 dispatches a RouterFunction GET route for any case of the method token.
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(strings = {"get", "Get", "gET"})
+  @DisplayName("challenges a paid route whatever the case of the request method")
+  void challengesNonCanonicalMethodCase(String method) throws Exception {
+    var response = RawHttp.send(method, port, "/fn-paid/premium/x", Map.of());
+
+    assertThat(response.status()).isEqualTo(402);
+    assertThat(Routes.PAID_INVOCATIONS).hasValue(0);
+  }
+
   @ParameterizedTest(name = "{0}")
   @ValueSource(strings = {"/fn-paid/premium/x/", "/fn-paid/premiumall/a/b/"})
   @DisplayName("still challenges a trailing-slash variant of a paid route with 402")

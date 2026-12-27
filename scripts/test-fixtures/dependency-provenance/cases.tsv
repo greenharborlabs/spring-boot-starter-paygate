@@ -7,7 +7,7 @@ broad-exception	use a wildcard coordinate
 duplicate-exception	duplicate an exact exception coordinate
 orphaned-exception	reference an absent component
 expired-exception	use a past review date
-unscoped-without-exception	drop the exception of an artifact no trusted-key scope covers	checksum-only artifact lacks an exact exception for ch.qos.logback:logback-classic:1.5.38:logback-classic-1.5.38.jar
+unscoped-without-exception	drop the exception of an artifact no trusted-key scope covers	checksum-only artifact lacks an exact exception for ch.qos.logback:logback-classic:1.6.8:logback-classic-1.6.8.jar
 unsigned-without-exception	drop the exception of an artifact annotated as not signed	checksum-only artifact lacks an exact exception for aopalliance:aopalliance:1.0:aopalliance-1.0.jar
 residual-without-exception	drop the exception of a reason-annotated artifact under a covering scope	checksum-only artifact lacks an exact exception for com.google.googlejavaformat:google-java-format:1.35.0:google-java-format-1.35.0.jar
 ignored-scope-without-exception	drop the exception of an artifact whose only scope key is ignored	checksum-only artifact lacks an exact exception for com.squareup.okio:okio-jvm:3.6.0:okio-jvm-3.6.0.jar

@@ -1,4 +1,3 @@
-val caffeineVersion: String by extra
 val grpcVersion: String by extra
 
 dependencies {
@@ -10,7 +9,7 @@ dependencies {
     compileOnly("jakarta.servlet:jakarta.servlet-api")
 
     // Optional dependencies — present at compile time only; consumers bring them if needed
-    compileOnly("com.github.ben-manes.caffeine:caffeine:$caffeineVersion")
+    compileOnly("com.github.ben-manes.caffeine:caffeine")
     compileOnly("io.micrometer:micrometer-core")
     compileOnly("org.springframework.boot:spring-boot-actuator-autoconfigure")
     compileOnly("org.springframework.boot:spring-boot-health")
@@ -35,5 +34,5 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-web")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.springframework.boot:spring-boot-starter-actuator")
-    testImplementation("com.github.ben-manes.caffeine:caffeine:$caffeineVersion")
+    testImplementation("com.github.ben-manes.caffeine:caffeine")
 }

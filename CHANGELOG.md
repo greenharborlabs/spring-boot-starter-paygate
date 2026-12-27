@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Dependencies: Spring Boot 4.2.1 (Spring Framework 7.1.1, Spring Security 7.2.1, Micrometer
+  1.18.1). Paygate's own code is unchanged. Applications keep the Spring versions from their own
+  Spring Boot version, and the integration suites also pass on Spring Boot 4.1.4 with jars built
+  against 4.2.1.
+- Log4j, Byte Buddy and Caffeine no longer have explicit versions, because Spring Boot 4.2.1 manages
+  the same ones.
+- Spring Framework 7.1 matches functional `GET` routes for any case of the request method. Paygate
+  already ignored case when it looked up paid routes, so `get` is still challenged. New tests cover
+  this in servlet and Spring Security modes.
+
 ## [0.1.9] - 2026-12-27
 
 ### Security
