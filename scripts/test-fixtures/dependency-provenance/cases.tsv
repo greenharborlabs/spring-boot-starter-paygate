@@ -19,4 +19,5 @@ checksum-from-other-artifact	add an exception for a signature-covered artifact w
 android-source-unmapped	point the Guava -android jar exception at its component-version path	exception EX-821 source does not match its exact coordinate
 android-source-wrong-version	point the Guava -android jar exception at another -jre version	exception EX-821 source does not match its exact coordinate
 jre-source-on-non-android	use a -jre source version for a component that is not -android	exception EX-811 source does not match its exact coordinate
+malformed-exception-id	pad an exception ID with a leading zero	exception ID is invalid
 clean-resolution	validate the unmodified reviewed inputs

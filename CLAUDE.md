@@ -3,16 +3,16 @@
 Auto-generated from all feature plans. Last updated: 2026-06-06
 
 ## Active Technologies
-- Java 25 (LTS) + Spring Boot 4.1.2, Spring Framework 7.x, Jakarta EE 11, Caffeine 3.3.1, gRPC 1.84.1, Protobuf 4.36.2, Jackson, Micrometer (optional) (002-dual-protocol-mpp)
+- Java 25 (LTS) + Spring Boot 4.1.4, Spring Framework 7.x, Jakarta EE 11, Caffeine 3.3.1, gRPC 1.84.1, Protobuf 4.36.2, Jackson, Micrometer (optional) (002-dual-protocol-mpp)
 - File-based root key store (default), in-memory credential cache (Caffeine) (002-dual-protocol-mpp)
 - Delegation caveat verifiers: path/method/client_ip (paygate-core, zero-dep); Jakarta Servlet API for context population (003-delegation-caveat-verifiers)
 
-- Java 25 (LTS) + Spring Boot 4.1.2 + Spring Framework 7.x + Jakarta EE 11
+- Java 25 (LTS) + Spring Boot 4.1.4 + Spring Framework 7.x + Jakarta EE 11
 - Spring Security (optional, for `paygate-spring-security` module)
-- Gradle 9.9.1 (Kotlin DSL), multi-module
-- Caffeine 3.3.1, gRPC 1.84.1 (follows Spring Boot's managed gRPC version), Protobuf 4.36.2, Jackson, Micrometer (optional)
-- Tomcat 11.0.29 (explicit pin; may lead Spring Boot's managed version for security fixes, drop once Boot manages this version or later)
-- AssertJ 3.27.7, OkHttp mockwebserver3 5.3.2 (test)
+- Gradle 9.9.4 (Kotlin DSL), multi-module
+- Caffeine 3.3.1, gRPC 1.84.1 and Protobuf 4.36.2 (both follow Spring Boot's managed versions), Jackson, Micrometer (optional)
+- Tomcat 11.0.30 (managed by Spring Boot; add an explicit pin only when a security fix is ahead of Boot, and drop it once Boot catches up)
+- AssertJ 3.27.7, OkHttp mockwebserver3 5.5.1 (test)
 
 ## Project Structure
 

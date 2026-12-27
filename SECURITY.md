@@ -45,7 +45,11 @@ passed validator or matching committed files alone is not a review. The
 [September 23 review](docs/security/DEPENDENCY-PROVENANCE-REVIEW-2026-09-23.md) chose 30 days
 for that renewal only. A dependency, key, checksum, or source change requires review before
 the deadline; date changes alone cannot satisfy renewal. The current review is the
-[December 26 review](docs/security/DEPENDENCY-PROVENANCE-REVIEW-2026-12-26.md). It re-verified
+[December 27 review](docs/security/DEPENDENCY-PROVENANCE-REVIEW-2026-12-27.md). It reconciled the
+ledger with the Spring Boot 4.1.4 update: 256 superseded rows were retired and 279 exact rows added
+at the existing 2027-02-15 UTC deadline. Artifacts from signers not seen before are accepted only
+by exact checksum. No trust was added. The
+[December 26 review](docs/security/DEPENDENCY-PROVENANCE-REVIEW-2026-12-26.md) re-verified
 the source bytes of every row and renewed the ledger through 2027-02-15 UTC. It also checked
 the signature on every artifact without a row and found none made after its key's recorded
 expiry or revocation. No trust was added. The

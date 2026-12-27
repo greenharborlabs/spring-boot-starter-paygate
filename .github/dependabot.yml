@@ -17,6 +17,10 @@ updates:
       # gRPC follows Spring Boot's managed version; Boot upgrades carry it
       # (keel/2026-11-01-upgrade-gradle-minor-and-patch-dependencies.md).
       - dependency-name: "io.grpc:*"
+      # Protobuf follows Spring Boot too: applications run on Boot's managed
+      # protobuf-java, and generated code refuses to load on an older runtime
+      # (LndProtobufRuntimeCompatibilityTest).
+      - dependency-name: "com.google.protobuf:*"
       # The Plugin Portal copy of 0.10.1 fails its publisher signature; later
       # releases are still proposed
       # (keel/2026-11-15-land-gradle-dependency-updates-105-104.md).

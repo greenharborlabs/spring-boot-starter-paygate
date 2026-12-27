@@ -10,4 +10,4 @@
 - Status: Approved
 - Review date: 2026-09-20
 - Compensating controls: Exact package URL and ongoing scan.
-- Scanner evidence: Dependency-Check 13.0.0 reports the server CPE against this Java adapter.
+- Scanner evidence: Dependency-Check 13.1.0 reports the server CPE against this Java adapter.

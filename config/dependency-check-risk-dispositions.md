@@ -22,8 +22,8 @@
   bump requires fresh evidence and approval before a new exact PURL is suppressed. Dependency-Check
   continues to fail on every other advisory with a CVSS score above zero. Separate draft PR #85
   adds image-vulnerability scanning; this suppression does not apply to its reports.
-- Scanner evidence: A fresh Dependency-Check 13.0.0 aggregate scan on 2026-12-27, forced to
-  rerun with the suppression removed against NVD data last modified 2026-12-26T16:19:27Z,
+- Scanner evidence: A fresh Dependency-Check 13.1.0 aggregate scan on 2026-12-27, forced to
+  rerun with the suppression removed after the Spring Boot 4.1.4 update, against NVD data last modified 2026-12-26T16:19:27Z,
   analyzed 126 dependencies and reproduced only
   CVE-2025-32013 (CVSS v3 7.5, v4 9.3) on `paygate-lightning-lnbits-0.1.9-SNAPSHOT.jar` through the LNbits
   server CPE `cpe:2.3:a:lnbits:lnbits:0.1.9:snapshot`. Its Maven package URL is

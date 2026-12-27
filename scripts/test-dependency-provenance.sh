@@ -74,10 +74,11 @@ while IFS=$'\t' read -r case_name _ expected_error; do
             </ignored-keys>' ;;
     pin-key-not-in-keyring) replace_once metadata.xml '<pgp value="2BCBDD0F23EA1CAFCC11D4860374CF2E8DD1BDFD"/>' '<pgp value="0000000000000000000000000000000000000001"/>' ;;
     unsupported-scope-regex) replace_once metadata.xml 'group="^com[.]google($|([.].*))"' 'group="^com\.google($|(\..*))"' ;;
-    checksum-from-other-artifact) printf 'EX-999\tnet.java\tjvnet-parent\t1\tjvnet-parent-1.pom\t1af699f8d9ddab67f9a0d202fbd7915eb0362a5a6dfd5ffc54cafa3465c9cb0a\thttps://repo1.maven.org/maven2/net/java/jvnet-parent/1/jvnet-parent-1.pom\trationale\towner\t2099-01-01\tchange\n' >> "$workspace/exceptions.tsv" ;;
+    checksum-from-other-artifact) printf 'EX-9999\tnet.java\tjvnet-parent\t1\tjvnet-parent-1.pom\t1af699f8d9ddab67f9a0d202fbd7915eb0362a5a6dfd5ffc54cafa3465c9cb0a\thttps://repo1.maven.org/maven2/net/java/jvnet-parent/1/jvnet-parent-1.pom\trationale\towner\t2099-01-01\tchange\n' >> "$workspace/exceptions.tsv" ;;
     android-source-unmapped) replace_once exceptions.tsv 'https://repo1.maven.org/maven2/com/google/guava/guava/33.6.0-jre/guava-33.6.0-jre.jar' 'https://repo1.maven.org/maven2/com/google/guava/guava/33.6.0-android/guava-33.6.0-jre.jar' ;;
     android-source-wrong-version) replace_once exceptions.tsv 'https://repo1.maven.org/maven2/com/google/guava/guava/33.6.0-jre/guava-33.6.0-jre.jar' 'https://repo1.maven.org/maven2/com/google/guava/guava/33.5.0-jre/guava-33.6.0-jre.jar' ;;
     jre-source-on-non-android) replace_once exceptions.tsv 'error_prone_annotations/2.21.1/error_prone_annotations-2.21.1.jar' 'error_prone_annotations/2.21.1-jre/error_prone_annotations-2.21.1.jar' ;;
+    malformed-exception-id) sed -i.bak '3s/^EX-/EX-0/' "$workspace/exceptions.tsv"; rm "$workspace/exceptions.tsv.bak" ;;
     clean-resolution) bash "$VALIDATOR" "$workspace/metadata.xml" "$workspace/keyring.keys" "$workspace/exceptions.tsv" >/dev/null || fail 'reviewed inputs were rejected' ; continue ;;
     *) fail "unknown fixture case: $case_name" ;;
   esac
