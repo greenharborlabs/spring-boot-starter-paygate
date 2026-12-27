@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.9] - 2026-12-27
+
 ### Security
 
 - Spring Boot 4.1.4 brings Spring Security 7.1.4, which includes the fixes for CVE-2026-59273,
@@ -439,6 +441,7 @@ security review; I-20 remains an accepted limitation. Dispositions for every fin
 - `WWW-Authenticate` header format corrected to `L402 version="0", token=`
 - `MacaroonSerializer` validation for field types and lengths
 
+[0.1.9]: https://github.com/greenharborlabs/spring-boot-starter-paygate/compare/v0.1.8...v0.1.9
 [0.1.8]: https://github.com/greenharborlabs/spring-boot-starter-paygate/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/greenharborlabs/spring-boot-starter-paygate/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/greenharborlabs/spring-boot-starter-paygate/compare/v0.1.5...v0.1.6

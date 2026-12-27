@@ -56,9 +56,9 @@ Add this module alongside the starter and a Lightning backend. The starter pulls
 **Gradle (Kotlin DSL):**
 
 ```kotlin
-implementation("com.greenharborlabs:paygate-spring-boot-starter:0.1.8")
-implementation("com.greenharborlabs:paygate-spring-security:0.1.8")
-implementation("com.greenharborlabs:paygate-lightning-lnbits:0.1.8") // or paygate-lightning-lnd
+implementation("com.greenharborlabs:paygate-spring-boot-starter:0.1.9")
+implementation("com.greenharborlabs:paygate-spring-security:0.1.9")
+implementation("com.greenharborlabs:paygate-lightning-lnbits:0.1.9") // or paygate-lightning-lnd
 ```
 
 **Maven:**
@@ -67,17 +67,17 @@ implementation("com.greenharborlabs:paygate-lightning-lnbits:0.1.8") // or payga
 <dependency>
     <groupId>com.greenharborlabs</groupId>
     <artifactId>paygate-spring-boot-starter</artifactId>
-    <version>0.1.8</version>
+    <version>0.1.9</version>
 </dependency>
 <dependency>
     <groupId>com.greenharborlabs</groupId>
     <artifactId>paygate-spring-security</artifactId>
-    <version>0.1.8</version>
+    <version>0.1.9</version>
 </dependency>
 <dependency>
     <groupId>com.greenharborlabs</groupId>
     <artifactId>paygate-lightning-lnbits</artifactId>
-    <version>0.1.8</version>
+    <version>0.1.9</version>
 </dependency>
 ```
 
