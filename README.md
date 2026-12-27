@@ -231,12 +231,12 @@ The `PaymentProtocol` SPI (`paygate-api`) is the extension point. Each protocol 
 **Gradle (Kotlin DSL):**
 
 ```kotlin
-implementation("com.greenharborlabs:paygate-spring-boot-starter:0.1.8")
+implementation("com.greenharborlabs:paygate-spring-boot-starter:0.1.9")
 
 // Choose ONE Lightning backend:
-implementation("com.greenharborlabs:paygate-lightning-lnbits:0.1.8")  // LNbits (REST)
+implementation("com.greenharborlabs:paygate-lightning-lnbits:0.1.9")  // LNbits (REST)
 // OR
-implementation("com.greenharborlabs:paygate-lightning-lnd:0.1.8")     // LND (gRPC)
+implementation("com.greenharborlabs:paygate-lightning-lnd:0.1.9")     // LND (gRPC)
 ```
 
 **Maven:**
@@ -245,14 +245,14 @@ implementation("com.greenharborlabs:paygate-lightning-lnd:0.1.8")     // LND (gR
 <dependency>
     <groupId>com.greenharborlabs</groupId>
     <artifactId>paygate-spring-boot-starter</artifactId>
-    <version>0.1.8</version>
+    <version>0.1.9</version>
 </dependency>
 
 <!-- Choose ONE Lightning backend -->
 <dependency>
     <groupId>com.greenharborlabs</groupId>
     <artifactId>paygate-lightning-lnbits</artifactId>
-    <version>0.1.8</version>
+    <version>0.1.9</version>
 </dependency>
 ```
 
@@ -453,7 +453,7 @@ paygate:
 **Dependency:**
 
 ```kotlin
-implementation("com.greenharborlabs:paygate-lightning-lnbits:0.1.8")
+implementation("com.greenharborlabs:paygate-lightning-lnbits:0.1.9")
 ```
 
 **Preimage requirement:** Paygate credentials require the payer-side Lightning preimage. LNbits can create invoices through many funding sources, but not every funding source exposes the settled payment preimage to the payer API. If a payment settles and the payer cannot retrieve a 64-character hex preimage, the client cannot build a valid L402 or MPP credential and access must remain denied. Spark-backed LNbits is not supported for payer-side Paygate credential generation when it omits the preimage; use LND or another verified payer path that returns preimages.
@@ -486,7 +486,7 @@ paygate:
 **Dependency:**
 
 ```kotlin
-implementation("com.greenharborlabs:paygate-lightning-lnd:0.1.8")
+implementation("com.greenharborlabs:paygate-lightning-lnd:0.1.9")
 ```
 
 ### Custom Backend
@@ -646,7 +646,7 @@ For applications that use Spring Security, the optional `paygate-spring-security
 **Add the dependency:**
 
 ```kotlin
-implementation("com.greenharborlabs:paygate-spring-security:0.1.8")
+implementation("com.greenharborlabs:paygate-spring-security:0.1.9")
 ```
 
 When both Spring Security and an `L402Validator` bean are present, the module auto-configures:
