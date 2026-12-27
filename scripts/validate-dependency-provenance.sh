@@ -66,7 +66,7 @@ awk -F '\t' -v today="$today" '
     for (fieldIndex = 1; fieldIndex <= NF; fieldIndex++) {
       if ($fieldIndex == "" || $fieldIndex == "-" || tolower($fieldIndex) ~ /^(tbd|todo|pending|n\/a)$/) fail("exception row has placeholder field")
     }
-    if ($1 !~ /^EX-[0-9]{3}$/) fail("exception ID is invalid")
+    if ($1 !~ /^EX-([0-9]{3}|[1-9][0-9]{3})$/) fail("exception ID is invalid")
     if ($2 ~ /[*?]/ || $3 ~ /[*?]/ || $4 ~ /[*?]/ || $5 ~ /[*?]/) fail("exception coordinate is broad")
     if ($6 !~ /^[0-9a-f]{64}$/) fail("exception checksum is invalid")
     if ($7 !~ /^https:\/\// || $7 ~ /\/(cache|\.gradle)\//) fail("exception source is not authoritative")

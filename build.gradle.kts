@@ -1,22 +1,21 @@
 plugins {
-    id("org.springframework.boot") version "4.1.2" apply false
+    id("org.springframework.boot") version "4.1.4" apply false
     id("io.spring.dependency-management") version "1.1.7" apply false
     id("jacoco-report-aggregation")
     id("io.github.gradle-nexus.publish-plugin") version "2.0.0"
     id("org.cyclonedx.bom") version "3.6.1" apply false
-    id("com.diffplug.spotless") version "8.10.2" apply false
-    id("org.owasp.dependencycheck") version "13.0.0"
+    id("com.diffplug.spotless") version "8.12.0" apply false
+    id("org.owasp.dependencycheck") version "13.1.0"
 }
 
-val springBootVersion = "4.1.2"
+val springBootVersion = "4.1.4"
 val log4jVersion = "2.26.1"
-// May lead Spring Boot's managed Tomcat for security fixes; drop once Boot manages this version or later
-val tomcatVersion = "11.0.29"
 val caffeineVersion = "3.3.1"
 val grpcVersion = "1.84.1"
+// Follows Spring Boot's managed Protobuf: apps get Boot's runtime, and generated code fails on an older one
 val protobufVersion = "4.36.2"
 val assertjVersion = "3.27.7"
-val mockWebServerVersion = "5.3.2"
+val mockWebServerVersion = "5.5.1"
 
 allprojects {
     group = property("group") as String
@@ -135,11 +134,6 @@ subprojects {
             dependencySet("org.apache.logging.log4j:$log4jVersion") {
                 entry("log4j-api")
                 entry("log4j-to-slf4j")
-            }
-            dependencySet("org.apache.tomcat.embed:$tomcatVersion") {
-                entry("tomcat-embed-core")
-                entry("tomcat-embed-el")
-                entry("tomcat-embed-websocket")
             }
             dependency("net.bytebuddy:byte-buddy:1.18.17")
             dependency("net.bytebuddy:byte-buddy-agent:1.18.17")
