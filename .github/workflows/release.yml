@@ -39,7 +39,7 @@ jobs:
 
     steps:
       - name: Checkout requested commit
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -194,14 +194,14 @@ jobs:
 
       - name: Checkout verified main SHA
         if: needs.verify-request.outputs.repair != 'true'
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.verify-request.outputs.sha }}
           persist-credentials: false
 
       - name: Validate Gradle wrapper
         if: needs.verify-request.outputs.repair != 'true'
-        uses: gradle/actions/wrapper-validation@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6
+        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
 
       - name: Setup Java 25
         if: needs.verify-request.outputs.repair != 'true'
@@ -270,7 +270,7 @@ jobs:
           test -s "$evidence/SHA256SUMS"
 
       - name: Upload immutable release evidence
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: release-evidence-${{ needs.verify-request.outputs.sha }}
           path: build/release-evidence
@@ -324,7 +324,7 @@ jobs:
 
     steps:
       - name: Checkout protected workflow definition
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
