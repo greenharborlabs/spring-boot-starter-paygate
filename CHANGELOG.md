@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-27
+
 ### Security
 
 Remediates SR-2026-10-18-01 through -24 and Info items I-01 through I-19 from the 2026-10-18
@@ -128,14 +130,12 @@ security review; I-20 remains an accepted limitation. Dispositions for every fin
 ### Changed
 
 - Dependencies: Spring Boot 4.1.2 (Spring Security 7.1.2, Spring Framework 7.0.10, Jackson
-  3.1.7, Micrometer 1.17.2), Tomcat 11.0.27, Log4j 2.26.1, Caffeine 3.3.1, gRPC 1.84.1, Protobuf
-  4.36.2, and Gradle 9.8.2 with updated CycloneDX, JMH, Protobuf and build-health plugins. gRPC
+  3.1.7, Micrometer 1.17.2), Log4j 2.26.1, Caffeine 3.3.1, gRPC 1.84.1, Protobuf 4.36.2, and
+  updated CycloneDX, JMH, Protobuf and build-health plugins. gRPC
   follows Spring Boot's managed version (1.84.1), so every `io.grpc` artifact resolves to one
   version. Tests use OkHttp `mockwebserver3` 5.3.2.
-- Build and test dependencies: Byte Buddy 1.18.17, the build-health plugin 3.20.1, and Spotless
-  8.10.2. The Protobuf Gradle plugin stays at 0.10.0, because the 0.10.1 jar on the Gradle Plugin
-  Portal fails its publisher signature. The Spotless update is held at 8.10.2 rather than the
-  latest release, because 8.10.3 and later are signed by a key that is not yet authenticated.
+- Build and test dependencies: Byte Buddy 1.18.17 and Spotless 8.10.2. The Protobuf Gradle plugin
+  stays at 0.10.0, because the 0.10.1 jar on the Gradle Plugin Portal fails its publisher signature.
 - Build dependencies: Tomcat 11.0.29, the CycloneDX plugin 3.6.1, the build-health plugin
   3.20.3, and the Gradle wrapper 9.9.1, which fixes the GHSA-gqrr-4j89-5267 and
   GHSA-pcp8-98xm-c6pr daemon-registry advisories. Tomcat keeps an explicit pin, which may lead
@@ -418,6 +418,7 @@ security review; I-20 remains an accepted limitation. Dispositions for every fin
 - `WWW-Authenticate` header format corrected to `L402 version="0", token=`
 - `MacaroonSerializer` validation for field types and lengths
 
+[0.1.8]: https://github.com/greenharborlabs/spring-boot-starter-paygate/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/greenharborlabs/spring-boot-starter-paygate/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/greenharborlabs/spring-boot-starter-paygate/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/greenharborlabs/spring-boot-starter-paygate/compare/v0.1.4...v0.1.5

@@ -36,18 +36,18 @@ This starter does **not** include a Lightning backend module. You must add one s
 
 ## Installation
 
-Add the starter to your project. The group ID is `com.greenharborlabs`; the latest Maven Central release is `0.1.4`.
+Add the starter to your project. The group ID is `com.greenharborlabs`; the latest Maven Central release is `0.1.8`.
 
 **Gradle (Kotlin DSL):**
 
 ```kotlin
-implementation("com.greenharborlabs:paygate-spring-boot-starter:0.1.4")
+implementation("com.greenharborlabs:paygate-spring-boot-starter:0.1.8")
 ```
 
 **Gradle (Groovy DSL):**
 
 ```groovy
-implementation 'com.greenharborlabs:paygate-spring-boot-starter:0.1.4'
+implementation 'com.greenharborlabs:paygate-spring-boot-starter:0.1.8'
 ```
 
 **Maven:**
@@ -56,7 +56,7 @@ implementation 'com.greenharborlabs:paygate-spring-boot-starter:0.1.4'
 <dependency>
     <groupId>com.greenharborlabs</groupId>
     <artifactId>paygate-spring-boot-starter</artifactId>
-    <version>0.1.4</version>
+    <version>0.1.8</version>
 </dependency>
 ```
 
@@ -68,8 +68,8 @@ implementation 'com.greenharborlabs:paygate-spring-boot-starter:0.1.4'
 
     ```kotlin
     // build.gradle.kts
-    implementation("com.greenharborlabs:paygate-spring-boot-starter:0.1.4")
-    implementation("com.greenharborlabs:paygate-lightning-lnbits:0.1.4")  // or paygate-lightning-lnd
+    implementation("com.greenharborlabs:paygate-spring-boot-starter:0.1.8")
+    implementation("com.greenharborlabs:paygate-lightning-lnbits:0.1.8")  // or paygate-lightning-lnd
     ```
 
 2. Configure your `application.yml`:
@@ -124,12 +124,12 @@ preimage without running a separate payer node.
 
 ```kotlin
 // Option A: LNbits backend
-implementation("com.greenharborlabs:paygate-spring-boot-starter:0.1.4")
-implementation("com.greenharborlabs:paygate-lightning-lnbits:0.1.4")
+implementation("com.greenharborlabs:paygate-spring-boot-starter:0.1.8")
+implementation("com.greenharborlabs:paygate-lightning-lnbits:0.1.8")
 
 // Option B: LND backend
-implementation("com.greenharborlabs:paygate-spring-boot-starter:0.1.4")
-implementation("com.greenharborlabs:paygate-lightning-lnd:0.1.4")
+implementation("com.greenharborlabs:paygate-spring-boot-starter:0.1.8")
+implementation("com.greenharborlabs:paygate-lightning-lnd:0.1.8")
 ```
 
 Both backends implement the same `LightningBackend` interface. Switching between them requires only changing dependencies and configuration properties -- no application code changes.
@@ -177,7 +177,7 @@ These modules provide additional capabilities and can be added alongside the sta
 
 | Module | Purpose | Dependency |
 |--------|---------|------------|
-| `paygate-spring-security` | Spring Security integration for L402 authentication | `com.greenharborlabs:paygate-spring-security:0.1.4` |
+| `paygate-spring-security` | Spring Security integration for L402 authentication | `com.greenharborlabs:paygate-spring-security:0.1.8` |
 
 The starter does not pull in `paygate-spring-security` automatically. In `paygate.security-mode=auto`, unrelated Spring Security dependencies keep the standalone servlet filter active until this optional module is added.
 
