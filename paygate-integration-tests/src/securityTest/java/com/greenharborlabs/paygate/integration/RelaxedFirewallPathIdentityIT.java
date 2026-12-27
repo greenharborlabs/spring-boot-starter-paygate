@@ -121,6 +121,15 @@ class RelaxedFirewallPathIdentityIT {
     assertThat(App.PAID_INVOCATIONS).hasValue(0);
   }
 
+  // Spring Framework 7.1 dispatches a RouterFunction GET route for any case of the method token.
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(strings = {"get", "Get", "gET"})
+  @DisplayName("challenges a paid route whatever the case of the request method")
+  void challengesNonCanonicalMethodCase(String method) throws Exception {
+    assertThat(send(method, "/fn/premium/x", null).status()).isEqualTo(402);
+    assertThat(App.PAID_INVOCATIONS).hasValue(0);
+  }
+
   @Test
   @DisplayName("serves a paid RouterFunction route with a valid credential")
   void servesPaidRouterFunctionWithCredential() throws Exception {
@@ -147,7 +156,11 @@ class RelaxedFirewallPathIdentityIT {
   private record RawResponse(int status, String raw) {}
 
   private RawResponse get(String rawPath, String authorization) throws IOException {
-    var request = new StringBuilder("GET ").append(rawPath).append(" HTTP/1.1\r\n");
+    return send("GET", rawPath, authorization);
+  }
+
+  private RawResponse send(String method, String rawPath, String authorization) throws IOException {
+    var request = new StringBuilder(method).append(' ').append(rawPath).append(" HTTP/1.1\r\n");
     request.append("Host: localhost\r\nConnection: close\r\n");
     if (authorization != null) {
       request.append("Authorization: ").append(authorization).append("\r\n");
@@ -195,6 +208,7 @@ class RelaxedFirewallPathIdentityIT {
       firewall.setAllowUrlEncodedPeriod(true);
       firewall.setAllowSemicolon(true);
       firewall.setAllowUrlEncodedDoubleSlash(true);
+      firewall.setUnsafeAllowAnyHttpMethod(true);
       return web -> web.httpFirewall(firewall);
     }
 
@@ -210,6 +224,8 @@ class RelaxedFirewallPathIdentityIT {
           filter -> http.addFilterBefore(filter, BasicAuthenticationFilter.class));
       return http.authenticationProvider(paygateProvider)
           .addFilterBefore(paygateFilter, BasicAuthenticationFilter.class)
+          // CSRF would reject non-canonical method tokens before Paygate is tested.
+          .csrf(csrf -> csrf.disable())
           // Paid routes are left to Paygate; the application adds no role requirement.
           .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
           .exceptionHandling(ex -> ex.authenticationEntryPoint(paygateEntryPoint))

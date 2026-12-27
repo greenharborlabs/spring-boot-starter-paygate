@@ -6,7 +6,7 @@ A Spring Boot starter that adds [L402](https://docs.lightning.engineering/the-li
 [![Maven Central](https://img.shields.io/maven-central/v/com.greenharborlabs/paygate-spring-boot-starter)](https://central.sonatype.com/artifact/com.greenharborlabs/paygate-spring-boot-starter)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Java 25](https://img.shields.io/badge/Java-25-orange.svg)](https://openjdk.org/projects/jdk/25/)
-[![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1.4-green.svg)](https://spring.io/projects/spring-boot)
+[![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2.1-green.svg)](https://spring.io/projects/spring-boot)
 
 ---
 
@@ -1025,7 +1025,7 @@ New L402 challenges use signed identifier version 1. The identifier layout remai
 | Component | Version |
 |-----------|---------|
 | Java | 25 (LTS) |
-| Spring Boot | 4.1.4 |
+| Spring Boot | 4.2.1 |
 | Spring Framework | 7.x |
 | Jakarta EE | 11 (Servlet 6.1) |
 | Gradle wrapper | 9.9.4 |

@@ -1,5 +1,5 @@
 plugins {
-    id("org.springframework.boot") version "4.1.4" apply false
+    id("org.springframework.boot") version "4.2.1" apply false
     id("io.spring.dependency-management") version "1.1.7" apply false
     id("jacoco-report-aggregation")
     id("io.github.gradle-nexus.publish-plugin") version "2.0.0"
@@ -8,9 +8,7 @@ plugins {
     id("org.owasp.dependencycheck") version "13.1.0"
 }
 
-val springBootVersion = "4.1.4"
-val log4jVersion = "2.26.1"
-val caffeineVersion = "3.3.1"
+val springBootVersion = "4.2.1"
 val grpcVersion = "1.84.1"
 // Follows Spring Boot's managed Protobuf: apps get Boot's runtime, and generated code fails on an older one
 val protobufVersion = "4.36.2"
@@ -130,14 +128,6 @@ subprojects {
         imports {
             mavenBom("org.springframework.boot:spring-boot-dependencies:$springBootVersion")
         }
-        dependencies {
-            dependencySet("org.apache.logging.log4j:$log4jVersion") {
-                entry("log4j-api")
-                entry("log4j-to-slf4j")
-            }
-            dependency("net.bytebuddy:byte-buddy:1.18.17")
-            dependency("net.bytebuddy:byte-buddy-agent:1.18.17")
-        }
     }
 
     configure<JavaPluginExtension> {
@@ -212,7 +202,6 @@ subprojects {
     }
 
     // Make dependency version constants available to subproject build files
-    extra["caffeineVersion"] = caffeineVersion
     extra["grpcVersion"] = grpcVersion
     extra["protobufVersion"] = protobufVersion
     extra["assertjVersion"] = assertjVersion

@@ -45,8 +45,14 @@ final class RawHttp {
   }
 
   static Response get(int port, String rawTarget, Map<String, String> headers) throws IOException {
+    return send("GET", port, rawTarget, headers);
+  }
+
+  /** Sends the method token byte-for-byte as well, so its case reaches the container unchanged. */
+  static Response send(String method, int port, String rawTarget, Map<String, String> headers)
+      throws IOException {
     var request = new StringBuilder();
-    request.append("GET ").append(rawTarget).append(" HTTP/1.1\r\n");
+    request.append(method).append(' ').append(rawTarget).append(" HTTP/1.1\r\n");
     request.append("Host: localhost\r\nConnection: close\r\n");
     headers.forEach(
         (name, value) -> request.append(name).append(": ").append(value).append("\r\n"));
