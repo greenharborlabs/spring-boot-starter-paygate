@@ -82,8 +82,12 @@ import org.springframework.web.servlet.function.ServerResponse;
 @DisplayName("@PaymentRequired in a child DispatcherServlet context (SR-16)")
 class ChildDispatcherServletRegressionTest {
 
+  /**
+   * Passed as an argument because builder properties rank below the example app's configuration.
+   */
+  private static final String RANDOM_PORT_ARGUMENT = "--server.port=0";
+
   private static final String[] STANDALONE_PROPERTIES = {
-    "server.port=0",
     "paygate.enabled=true",
     "paygate.test-mode=false",
     "paygate.root-key-store=memory",
@@ -182,7 +186,7 @@ class ChildDispatcherServletRegressionTest {
     var builder =
         new SpringApplicationBuilder(EagerPaidChildApp.class).properties(STANDALONE_PROPERTIES);
 
-    assertThatThrownBy(builder::run)
+    assertThatThrownBy(() -> builder.run(RANDOM_PORT_ARGUMENT))
         .rootCause()
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("@PaymentRequired is not supported in child application context")
@@ -195,7 +199,7 @@ class ChildDispatcherServletRegressionTest {
     try (var context =
         new SpringApplicationBuilder(EagerFreeChildApp.class)
             .properties(STANDALONE_PROPERTIES)
-            .run()) {
+            .run(RANDOM_PORT_ARGUMENT)) {
       int localPort =
           Integer.parseInt(context.getEnvironment().getRequiredProperty("local.server.port"));
 

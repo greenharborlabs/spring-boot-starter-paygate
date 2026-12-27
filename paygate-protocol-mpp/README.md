@@ -59,7 +59,7 @@ This module is not used directly by application developers. It is pulled in tran
 **Gradle (Kotlin DSL):**
 
 ```kotlin
-implementation("com.greenharborlabs:paygate-spring-boot-starter:0.1.4")
+implementation("com.greenharborlabs:paygate-spring-boot-starter:0.1.8")
 ```
 
 **Maven:**
@@ -68,14 +68,14 @@ implementation("com.greenharborlabs:paygate-spring-boot-starter:0.1.4")
 <dependency>
     <groupId>com.greenharborlabs</groupId>
     <artifactId>paygate-spring-boot-starter</artifactId>
-    <version>0.1.4</version>
+    <version>0.1.8</version>
 </dependency>
 ```
 
 If you need to depend on `paygate-protocol-mpp` directly:
 
 ```kotlin
-implementation("com.greenharborlabs:paygate-protocol-mpp:0.1.4")
+implementation("com.greenharborlabs:paygate-protocol-mpp:0.1.8")
 ```
 
 ### Build Dependencies
