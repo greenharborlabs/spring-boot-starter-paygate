@@ -41,4 +41,4 @@ Four trusted keys expire before the new deadline: `7C669810892CBD3148FA92995B05C
 - **Offline enforcement.** Gradle and the validator still do not check key validity, so the sweep must be repeated at each renewal and dependency change.
 - **Pending dependency updates.** Open Dependabot updates are not reconciled here. Each needs its own review.
 
-**Interval.** The owner approved **2027-02-15 UTC** on 2026-12-26. That is 51 days, longer than the 43 days of the November 18 renewal. It keeps the ledger on the same cycle as the CVE-2025-32013 suppression, avoids a renewal over the holidays, and follows a period with no dependency change. The next renewal is a fresh review, not a date bump.
+**Interval.** The owner approved **2027-02-15 UTC** on 2026-12-26. That is 51 days, longer than the 43 days of the November 18 renewal. It keeps the ledger on the same cycle as the CVE-2025-32013 suppression, whose validator fails one day earlier, on 2027-02-15 itself. It also avoids a renewal over the holidays, and follows a period with no dependency change. The next renewal is a fresh review, not a date bump.

@@ -16,8 +16,9 @@
 - Status: Approved
 - Review date: 2026-12-26
 - Compensating controls: The suppression matches only CVE-2025-32013 on the exact Paygate Maven
-  package URL for version 0.1.8-SNAPSHOT and expires on 2027-02-15 UTC. It does not cover the
-  LNbits Docker image, any external LNbits artifact, or later Paygate versions; a Paygate version
+  package URL for version 0.1.8-SNAPSHOT and expires on 2027-02-15 UTC. The
+  validator rejects the deadline day itself, so renewal must merge before 2027-02-15 UTC. The
+  suppression does not cover the LNbits Docker image, any external LNbits artifact, or later Paygate versions; a Paygate version
   bump requires fresh evidence and approval before a new exact PURL is suppressed. Dependency-Check
   continues to fail on every other advisory with a CVSS score above zero. Separate draft PR #85
   adds image-vulnerability scanning; this suppression does not apply to its reports.
