@@ -45,7 +45,11 @@ passed validator or matching committed files alone is not a review. The
 [September 23 review](docs/security/DEPENDENCY-PROVENANCE-REVIEW-2026-09-23.md) chose 30 days
 for that renewal only. A dependency, key, checksum, or source change requires review before
 the deadline; date changes alone cannot satisfy renewal. The current review is the
-[November 21 review](docs/security/DEPENDENCY-PROVENANCE-REVIEW-2026-11-21.md). It refreshed
+[December 26 review](docs/security/DEPENDENCY-PROVENANCE-REVIEW-2026-12-26.md). It re-verified
+the source bytes of every row and renewed the ledger through 2027-02-15 UTC. It also checked
+the signature on every artifact without a row and found none made after its key's recorded
+expiry or revocation. No trust was added. The
+[November 21 review](docs/security/DEPENDENCY-PROVENANCE-REVIEW-2026-11-21.md) refreshed
 six of the 18 revoked or expired trusted keys with newer self-signatures from their own
 primary keys, retiring the 12 rows (EX-879..EX-881, EX-885..EX-893) whose artifacts were
 signed while those keys were valid. It trusts the new Spotless signing subkey, which the
